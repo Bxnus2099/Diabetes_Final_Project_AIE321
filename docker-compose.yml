@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Bonus456654
+      POSTGRES_DB: diabetes_dataset
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+
+  pipeline:
+    image: python:3.10-slim
+    container_name: diabetes_pipeline
+    working_dir: /app
+    volumes:
+      - ./:/app      
+    command: ["python", "pipeline.py"]
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/service_account.json
+    depends_on:
+      - postgres
